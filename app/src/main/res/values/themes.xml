@@ -5,7 +5,7 @@
         <item name="android:windowBackground">@color/splash_background</item>
     </style>
 
-    <!-- The splash: the bell icon on the app's dark background. -->
+    <!-- The splash: the boxing glove icon on the app's dark background. -->
     <style name="Theme.Sholto.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
