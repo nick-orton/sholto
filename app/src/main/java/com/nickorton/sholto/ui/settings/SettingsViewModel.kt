@@ -8,6 +8,7 @@ import com.nickorton.sholto.data.CallerSettings
 import com.nickorton.sholto.data.CombinedPreset
 import com.nickorton.sholto.data.CombinedPresets
 import com.nickorton.sholto.data.FinalPush
+import com.nickorton.sholto.data.HabitSettings
 import com.nickorton.sholto.data.Preset
 import com.nickorton.sholto.data.PresetNameError
 import com.nickorton.sholto.data.Presets
@@ -36,6 +37,7 @@ data class SettingsUiState(
     val activeCallerPreset: CallerPreset? = CallerPresets.active(callerSettings.punch),
     val finalPush: FinalPush = FinalPush(),
     val voicePackInstalled: Boolean = false,
+    val habitSettings: HabitSettings = HabitSettings(),
 ) {
     val builtInPresets: List<Preset> get() = Presets.builtIn
 
@@ -69,7 +71,8 @@ class SettingsViewModel(
             repository.userPresets,
             repository.callerSettings,
             repository.finalPush,
-        ) { settings, presets, callerSettings, finalPush ->
+            repository.habitSettings,
+        ) { settings, presets, callerSettings, finalPush, habitSettings ->
             SettingsUiState(
                 settings = settings,
                 userPresets = presets,
@@ -78,6 +81,7 @@ class SettingsViewModel(
                 activeCallerPreset = CallerPresets.active(callerSettings.punch),
                 finalPush = finalPush,
                 voicePackInstalled = voicePackInstalled,
+                habitSettings = habitSettings,
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -91,6 +95,10 @@ class SettingsViewModel(
 
     fun updateFinalPush(transform: (FinalPush) -> FinalPush) {
         viewModelScope.launch { repository.updateFinalPush(transform) }
+    }
+
+    fun updateHabitSettings(transform: (HabitSettings) -> HabitSettings) {
+        viewModelScope.launch { repository.updateHabitSettings(transform) }
     }
 
     fun applyCombinedPreset(preset: CombinedPreset) {

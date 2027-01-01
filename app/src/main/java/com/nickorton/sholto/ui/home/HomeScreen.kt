@@ -1,22 +1,29 @@
 package com.nickorton.sholto.ui.home
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -25,16 +32,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nickorton.sholto.R
+import com.nickorton.sholto.ui.habit.HabitUiState
+import com.nickorton.sholto.ui.theme.ChromeSurface
+import com.nickorton.sholto.ui.theme.OnPhaseLight
+import com.nickorton.sholto.ui.theme.PhaseGreen
 import com.nickorton.sholto.ui.theme.SegmentLabel
 import com.nickorton.sholto.ui.theme.SholtoTheme
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val HOME_DATE_FORMAT = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.getDefault())
 
 /** The workout modes available on the home screen. */
 enum class WorkoutMode {
@@ -66,6 +84,9 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     mode: WorkoutMode = WorkoutMode.Timer,
     onModeChange: (WorkoutMode) -> Unit = {},
+    habitState: HabitUiState? = null,
+    onToggleToday: () -> Unit = {},
+    onOpenHabits: () -> Unit = {},
 ) {
     Surface(modifier = modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -109,20 +130,44 @@ fun HomeScreen(
                     }
                 }
                 val start: @Composable (Modifier) -> Unit = { m ->
-                    Button(onClick = onStart, modifier = m, shape = RoundedCornerShape(32.dp)) {
+                    Button(
+                        onClick = onStart,
+                        modifier = m,
+                        shape = RoundedCornerShape(32.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = PhaseGreen, contentColor = OnPhaseLight),
+                    ) {
                         Text(stringResource(R.string.start), fontSize = 56.sp, fontWeight = FontWeight.Black)
                     }
                 }
+                val habitStrip: (@Composable (Modifier) -> Unit)? =
+                    habitState?.takeIf { it.settings.enabled }?.let { h ->
+                        { m ->
+                            HabitStrip(
+                                state = h,
+                                onToggleToday = onToggleToday,
+                                onOpenHabits = onOpenHabits,
+                                modifier = m,
+                            )
+                        }
+                    }
                 if (maxWidth > maxHeight) {
                     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                        title(Modifier.weight(1f).fillMaxHeight())
+                        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+                            title(Modifier.fillMaxWidth().weight(1f))
+                            if (habitStrip != null) {
+                                habitStrip(Modifier.fillMaxWidth().padding(top = 8.dp))
+                            }
+                        }
                         // Clear the settings gear in the top-right corner.
                         start(Modifier.weight(1f).fillMaxHeight().padding(top = 40.dp))
                     }
                 } else {
-                    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                        title(Modifier.weight(1f).fillMaxWidth())
-                        start(Modifier.weight(1f).fillMaxWidth())
+                    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        title(Modifier.weight(1.1f).fillMaxWidth())
+                        if (habitStrip != null) {
+                            habitStrip(Modifier.fillMaxWidth())
+                        }
+                        start(Modifier.weight(0.75f).fillMaxWidth())
                     }
                 }
             }
@@ -133,6 +178,96 @@ fun HomeScreen(
                 Icon(
                     painter = painterResource(R.drawable.ic_settings),
                     contentDescription = stringResource(R.string.settings),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HabitStrip(
+    state: HabitUiState,
+    onToggleToday: () -> Unit,
+    onOpenHabits: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val streak = state.stats.currentStreak
+    val headline =
+        when {
+            !state.isLinked -> stringResource(R.string.habit_title)
+            streak == 0 -> stringResource(R.string.habit_streak_zero)
+            else -> pluralStringResource(R.plurals.habit_streak_days, streak, streak)
+        }
+    val subline =
+        if (!state.isLinked) {
+            stringResource(R.string.habit_link_prompt)
+        } else {
+            "${stringResource(R.string.habit_subtitle)} · ${state.today.format(HOME_DATE_FORMAT)}"
+        }
+
+    Surface(
+        onClick = onOpenHabits,
+        shape = RoundedCornerShape(20.dp),
+        color = ChromeSurface,
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
+        modifier = modifier,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_flame),
+                contentDescription = null,
+                tint = PhaseGreen,
+                modifier = Modifier.size(24.dp),
+            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = headline,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = subline,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (state.isLinked) {
+                if (state.todayDone) {
+                    Button(
+                        onClick = onToggleToday,
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(containerColor = PhaseGreen, contentColor = OnPhaseLight),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                        modifier = Modifier.height(36.dp),
+                    ) {
+                        Text(stringResource(R.string.habit_today_done), style = MaterialTheme.typography.labelLarge)
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = onToggleToday,
+                        shape = RoundedCornerShape(50),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                        modifier = Modifier.height(36.dp),
+                    ) {
+                        Text(stringResource(R.string.habit_today), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+            IconButton(
+                onClick = onOpenHabits,
+                modifier = Modifier.size(40.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_calendar),
+                    contentDescription = stringResource(R.string.habit_open_calendar),
                 )
             }
         }
