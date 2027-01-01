@@ -30,7 +30,7 @@ class TimerSettingsTest {
         assertEquals(45_000L, shorter.round.warningLengthMs)
         assertEquals(0L, shorter.round.workLengthMs)
 
-        assertEquals(30_000L, s.withRoundLength(5_000L).round.roundLengthMs)
+        assertEquals(20_000L, s.withRoundLength(5_000L).round.roundLengthMs)
         assertEquals(10 * 60_000L, s.withRoundLength(99 * 60_000L).round.roundLengthMs)
     }
 
@@ -63,16 +63,16 @@ class TimerSettingsTest {
 
     @Test
     fun `length range steps up and down and snaps off-step values`() {
-        val range = TimerLimits.roundLength // 0:30 .. 10:00 in 0:15 steps
-        assertFalse(range.canStepDown(30_000L))
-        assertTrue(range.canStepUp(30_000L))
-        assertEquals(45_000L, range.stepUp(30_000L))
-        assertEquals(30_000L, range.stepDown(45_000L))
-        assertEquals(30_000L, range.stepDown(30_000L))
+        val range = TimerLimits.roundLength // 0:20 .. 10:00 in 0:05 steps
+        assertFalse(range.canStepDown(20_000L))
+        assertTrue(range.canStepUp(20_000L))
+        assertEquals(25_000L, range.stepUp(20_000L))
+        assertEquals(20_000L, range.stepDown(25_000L))
+        assertEquals(20_000L, range.stepDown(20_000L))
 
         // Off-step value snaps to the nearest step boundary in the direction moved.
-        assertEquals(45_000L, range.stepUp(37_000L))
-        assertEquals(30_000L, range.stepDown(37_000L))
+        assertEquals(40_000L, range.stepUp(37_000L))
+        assertEquals(35_000L, range.stepDown(37_000L))
 
         assertFalse(range.canStepUp(10 * 60_000L))
         assertEquals(10 * 60_000L, range.stepUp(10 * 60_000L))

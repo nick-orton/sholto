@@ -128,7 +128,7 @@ class SettingsRepositoryTest {
         assertEquals(
             listOf(
                 Preset("good", "Six rounds", 180_000L, 30_000L, 60_000L, 6),
-                Preset("clamped", "Clamped", 30_000L, 5_000L, 5 * 60_000L, 99),
+                Preset("clamped", "Clamped", 20_000L, 5_000L, 5 * 60_000L, 99),
             ),
             decoded,
         )
