@@ -56,6 +56,8 @@ class SettingsRepository(
             .map { CombinedSettings(readSettings(it), readCallerSettings(it), readFinalPush(it)) }
             .distinctUntilChanged()
 
+    val habitSettings: Flow<HabitSettings> = preferences.map(::readHabitSettings).distinctUntilChanged()
+
     /** Your own presets, oldest first. */
     val userPresets: Flow<List<Preset>> = preferences.map(::readPresets).distinctUntilChanged()
 
@@ -79,6 +81,10 @@ class SettingsRepository(
 
     suspend fun updateFinalPush(transform: (FinalPush) -> FinalPush) {
         dataStore.edit { prefs -> writeFinalPush(prefs, transform(readFinalPush(prefs)).sanitized()) }
+    }
+
+    suspend fun updateHabitSettings(transform: (HabitSettings) -> HabitSettings) {
+        dataStore.edit { prefs -> writeHabitSettings(prefs, transform(readHabitSettings(prefs))) }
     }
 
     /** Switches to both halves of [preset] in one write. */
@@ -313,6 +319,29 @@ class SettingsRepository(
         prefs[Keys.finalPushFactor] = push.factor
     }
 
+    private fun readHabitSettings(prefs: Preferences): HabitSettings {
+        val defaults = HabitSettings()
+        val year = (prefs[Keys.habitGoalYear] ?: defaults.goalYear).coerceIn(2000, 2100)
+        return HabitSettings(
+            enabled = prefs[Keys.habitEnabled] ?: defaults.enabled,
+            fileUri = prefs[Keys.habitFileUri]?.takeIf { it.isNotBlank() },
+            goalYear = year,
+        )
+    }
+
+    private fun writeHabitSettings(
+        prefs: MutablePreferences,
+        habit: HabitSettings,
+    ) {
+        prefs[Keys.habitEnabled] = habit.enabled
+        if (habit.fileUri.isNullOrBlank()) {
+            prefs.remove(Keys.habitFileUri)
+        } else {
+            prefs[Keys.habitFileUri] = habit.fileUri
+        }
+        prefs[Keys.habitGoalYear] = habit.goalYear.coerceIn(2000, 2100)
+    }
+
     private object Keys {
         val roundLength = longPreferencesKey("round_length_ms")
         val warningLength = longPreferencesKey("warning_length_ms")
@@ -346,6 +375,10 @@ class SettingsRepository(
 
         val finalPushEnabled = booleanPreferencesKey("final_push_enabled")
         val finalPushFactor = floatPreferencesKey("final_push_factor")
+
+        val habitEnabled = booleanPreferencesKey("habit_enabled")
+        val habitFileUri = stringPreferencesKey("habit_file_uri")
+        val habitGoalYear = intPreferencesKey("habit_goal_year")
     }
 
     private companion object {

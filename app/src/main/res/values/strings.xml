@@ -141,6 +141,48 @@
     <string name="final_push_factor_summary">Lower is faster. The min gap still applies.</string>
     <string name="combined_uses_settings">Combined mode runs the punch caller inside the round timer. Rounds and sounds come from the Timer tab; pacing, punches and voice from the Punch Caller tab. Calls stop for rest and never come within 1 second of a bell.</string>
 
+    <!-- Habit tracking -->
+    <string name="habit_title">Shadow Boxing</string>
+    <string name="habit_subtitle">Shadow boxing</string>
+    <string name="habit_streak_zero">Start your streak</string>
+    <plurals name="habit_streak_days">
+        <item quantity="one">%1$d-day streak</item>
+        <item quantity="other">%1$d-day streak</item>
+    </plurals>
+    <string name="habit_today">Today</string>
+    <string name="habit_today_done">Today ✓</string>
+    <string name="habit_open_calendar">Open habit calendar</string>
+    <string name="habit_current_streak">Current streak</string>
+    <string name="habit_longest_streak">Longest streak</string>
+    <string name="habit_year_goal">%1$d goal</string>
+    <string name="habit_year_progress">%1$.1f%% of %2$d</string>
+    <string name="habit_tap_hint">Tap any past day to mark or add a note.</string>
+    <string name="habit_prev_month">Previous month</string>
+    <string name="habit_next_month">Next month</string>
+    <string name="habit_done">Done</string>
+    <string name="habit_not_done">Not done</string>
+    <string name="habit_note_label">Note (optional)</string>
+    <string name="habit_close">Close</string>
+    <string name="habit_change_file">Change</string>
+    <string name="habit_share_file">Share</string>
+    <string name="habit_create_file">Create sholto-habits.csv</string>
+    <string name="habit_open_file">Open existing CSV</string>
+    <string name="habit_unlink_file">Disconnect file</string>
+    <string name="habit_unlinked_title">Choose a CSV log file</string>
+    <string name="habit_unlinked_body">Save sholto-habits.csv in Documents/Sholto, Google Drive, or Syncthing so you and other tools can read or edit it directly.</string>
+    <string name="habit_saved_just_now">Saved just now</string>
+    <string name="habit_saved_at">Saved %1$s</string>
+    <string name="habit_linked_file">Linked file</string>
+    <string name="habit_parse_error_banner">Could not read CSV (%1$s). Sholto will not overwrite your file until it is fixed.</string>
+    <string name="habit_io_error_banner">File error: %1$s</string>
+    <string name="habit_link_prompt">Tap to choose CSV log file</string>
+    <string name="section_habit">Habit tracking</string>
+    <string name="habit_enable">Show on Home screen</string>
+    <string name="habit_enable_summary">Track your daily shadow boxing goal with a CSV file</string>
+    <string name="habit_goal_year">Goal year</string>
+    <string name="habit_no_file">No file linked</string>
+    <string name="habit_file_status_error">Needs attention</string>
+
     <!-- About -->
     <string name="section_about">About</string>
     <string name="about_version">Sholto %1$s</string>

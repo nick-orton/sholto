@@ -65,6 +65,7 @@ import com.nickorton.sholto.data.CallerSettings
 import com.nickorton.sholto.data.CombinedLimits
 import com.nickorton.sholto.data.CombinedPreset
 import com.nickorton.sholto.data.FinalPush
+import com.nickorton.sholto.data.HabitSettings
 import com.nickorton.sholto.data.LengthRange
 import com.nickorton.sholto.data.Preset
 import com.nickorton.sholto.data.PresetNameError
@@ -126,6 +127,11 @@ fun SettingsScreen(
     onApplyCallerPreset: (CallerPreset) -> Unit = {},
     onUpdateFinalPush: ((FinalPush) -> FinalPush) -> Unit = {},
     onApplyCombinedPreset: (CombinedPreset) -> Unit = {},
+    habitFileName: String? = null,
+    onUpdateHabitSettings: ((HabitSettings) -> HabitSettings) -> Unit = {},
+    onCreateHabitFile: () -> Unit = {},
+    onOpenHabitFile: () -> Unit = {},
+    onUnlinkHabitFile: () -> Unit = {},
 ) {
     var dialog by remember { mutableStateOf<PresetDialog?>(null) }
     var mode by rememberSaveable { mutableStateOf(initialMode) }
@@ -213,6 +219,15 @@ fun SettingsScreen(
                     )
                 }
             }
+            SectionDivider()
+            HabitTrackingSection(
+                settings = state.habitSettings,
+                fileName = habitFileName,
+                onUpdate = onUpdateHabitSettings,
+                onCreateFile = onCreateHabitFile,
+                onOpenFile = onOpenHabitFile,
+                onUnlinkFile = onUnlinkHabitFile,
+            )
             AboutSection()
             Spacer(Modifier.heightIn(min = 24.dp))
         }
@@ -267,6 +282,55 @@ fun SettingsScreen(
 }
 
 /** The version, and what the app does with your data: nothing leaves the phone. */
+@Composable
+private fun HabitTrackingSection(
+    settings: HabitSettings,
+    fileName: String?,
+    onUpdate: ((HabitSettings) -> HabitSettings) -> Unit,
+    onCreateFile: () -> Unit,
+    onOpenFile: () -> Unit,
+    onUnlinkFile: () -> Unit,
+) {
+    SectionTitle(stringResource(R.string.section_habit))
+    SwitchRow(
+        label = stringResource(R.string.habit_enable),
+        summary = stringResource(R.string.habit_enable_summary),
+        checked = settings.enabled,
+        onCheckedChange = { on -> onUpdate { it.copy(enabled = on) } },
+    )
+    Stepper(
+        label = stringResource(R.string.habit_goal_year),
+        value = settings.goalYear.toString(),
+        canDecrease = settings.goalYear > 2020,
+        canIncrease = settings.goalYear < 2100,
+        onDecrease = { onUpdate { it.copy(goalYear = it.goalYear - 1) } },
+        onIncrease = { onUpdate { it.copy(goalYear = it.goalYear + 1) } },
+    )
+    Text(
+        text = fileName ?: stringResource(R.string.habit_no_file),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        if (fileName == null) {
+            OutlinedButton(onClick = onCreateFile, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.habit_create_file), maxLines = 1)
+            }
+            OutlinedButton(onClick = onOpenFile, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.habit_open_file), maxLines = 1)
+            }
+        } else {
+            OutlinedButton(onClick = onOpenFile, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.habit_change_file), maxLines = 1)
+            }
+            OutlinedButton(onClick = onUnlinkFile, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.habit_unlink_file), maxLines = 1)
+            }
+        }
+    }
+}
+
 @Composable
 private fun AboutSection() {
     SectionDivider()
