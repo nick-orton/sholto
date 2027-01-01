@@ -1,9 +1,9 @@
 # Verification log
 
-Results of the checks PLAN.md M11 asks for, so they can be repeated and
-compared. Dates are when the check was run.
+Results of the polish and release verification checks, so they can be
+repeated and compared. Dates are when the check was run.
 
-## Drift test (DESIGN.md §6): 2026-11-15, emulator
+## Drift test: 2026-11-15, emulator
 
 **Setup:** Pro preset (12 × 3:00, 0:30 warning, 1:00 rest, 10 s get ready) on
 the `ghac` emulator (API 37). The app asks for audio focus at the moment it
@@ -14,7 +14,7 @@ it every 30 s; the expected time of each cue was computed from round 1's bell.
 **Result: no drift found, but the full run was interrupted.** The Mac running
 the emulator went to sleep (lid closed) 17 minutes in, which froze the whole
 emulator, including the app's clock, for about 18 minutes and again for
-2 minutes. So this isn't the uninterrupted 47-minute run DESIGN.md asks for.
+2 minutes. So this isn't the uninterrupted 47-minute run the test plan asks for.
 While the Mac was awake:
 
 | Stretch | Cues | Span | Worst error | Drift over the span |
