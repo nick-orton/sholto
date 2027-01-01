@@ -78,4 +78,4 @@ Standard numbering for **Orthodox** (mirrors left/right punch names automaticall
 
 Timer bells and spoken callouts use `USAGE_MEDIA` so they still play when your phone is on vibrate, and request transient audio focus with ducking so background music lowers briefly instead of stopping.
 
-See [habit-tracking.md](habit-tracking.md) for daily CSV habit tracking, or [../DESIGN.md](../DESIGN.md) for full architecture details.
+See [habit-tracking.md](habit-tracking.md) for daily CSV habit tracking, [features.md](features.md) for the full feature list, or [architecture.md](architecture.md) for technical design details.

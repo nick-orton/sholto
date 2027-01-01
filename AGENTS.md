@@ -4,8 +4,8 @@ Instructions for any coding agent working in this repo (Antigravity, Claude
 Code, etc.). `CLAUDE.md` imports this file; edit rules here.
 
 Sholto is an Android boxing-training app (Kotlin, Jetpack Compose). See
-[DESIGN.md](DESIGN.md) for what it does and [PLAN.md](PLAN.md) for the
-milestone build plan.
+[docs/features.md](docs/features.md) for what it does and
+[docs/architecture.md](docs/architecture.md) for the technical design.
 
 ## Git workflow: gitflow, with milestones and issues released to `main`
 
@@ -18,7 +18,7 @@ user's approval, see below).
   Never commit to it directly.
 - `develop`: the integration branch. It is kept in sync with `main` after
   every merge.
-- `feature/m<N>-<short-name>`: one branch per PLAN.md milestone, branched
+- `feature/m<N>-<short-name>`: one branch per milestone, branched
   from `develop`. Example: `feature/m1-round-engine`.
 - `feature/<issue#>-<short-name>`: one branch per GitHub issue, branched
   from `develop`. Example: `feature/12-pause-button`. Finished like a
@@ -36,8 +36,8 @@ When a milestone's "Done when" checks pass, or an issue is implemented:
 1. Commit and push the `feature/m<N>-…` or `feature/<issue#>-…` branch.
 2. **Open the PR with base `main`, not `develop`.** Title it
    `M<N>: <milestone name>` or `<issue title> (#<issue#>)`. The description
-   gives a summary and lists what was tested. Milestone PRs link the
-   milestone in PLAN.md; issue PRs include `Closes #<issue#>`.
+   gives a summary and lists what was tested. Issue PRs include
+   `Closes #<issue#>`.
 3. Ask the user to approve the merge. Wait for an explicit yes.
 4. After merging, **sync `develop` with `main`** without asking: merge
    `main` into `develop` (fast-forward when possible) and push. The user

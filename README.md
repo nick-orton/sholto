@@ -29,8 +29,8 @@ An offline, glove-friendly Android boxing-training app: a color-coded **round ti
 
 - [Getting Started](docs/getting-started.md) — workout modes, presets, punch numbering, gestures, and phase colors.
 - [Habit Tracking (CSV)](docs/habit-tracking.md) — setup, CSV schema, safe external editing, and agent/Gemini tips.
-- [Design Document](DESIGN.md) — complete product and technical design.
-- [Build Plan](PLAN.md) — milestone roadmap (M0–M11).
+- [Features](docs/features.md) — full enumeration of all app functionality.
+- [Architecture](docs/architecture.md) — technical design doc of the software.
 - [Verification](docs/verification.md) — drift, colorblind, accessibility, and screen-size checks.
 - [Releasing](RELEASING.md) — signing, versioning, and publishing a release APK on GitHub.
 - [Privacy](PRIVACY.md) — no network access and no data collected.
