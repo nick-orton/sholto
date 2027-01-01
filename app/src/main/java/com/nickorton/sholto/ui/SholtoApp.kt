@@ -1,6 +1,7 @@
 package com.nickorton.sholto.ui
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -9,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,11 +19,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nickorton.sholto.SholtoApplication
 import com.nickorton.sholto.data.Presets
+import com.nickorton.sholto.habit.DEFAULT_HABIT_FILENAME
 import com.nickorton.sholto.service.WorkoutServiceConnection
 import com.nickorton.sholto.ui.caller.CallerDoneScreen
 import com.nickorton.sholto.ui.caller.CallerScreen
@@ -30,6 +36,8 @@ import com.nickorton.sholto.ui.caller.CallerViewModel
 import com.nickorton.sholto.ui.combined.CombinedScreen
 import com.nickorton.sholto.ui.combined.CombinedUiState
 import com.nickorton.sholto.ui.combined.CombinedViewModel
+import com.nickorton.sholto.ui.habit.HabitScreen
+import com.nickorton.sholto.ui.habit.HabitViewModel
 import com.nickorton.sholto.ui.home.HomeScreen
 import com.nickorton.sholto.ui.home.WorkoutMode
 import com.nickorton.sholto.ui.settings.SettingsScreen
@@ -81,13 +89,42 @@ fun SholtoApp(
             val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as SholtoApplication
             SettingsViewModel(app.settingsRepository, app.voicePackInstalled)
         },
+    habitViewModel: HabitViewModel =
+        viewModel {
+            val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as SholtoApplication
+            HabitViewModel(app.settingsRepository, app.habitRepository)
+        },
 ) {
     val timerState by timerViewModel.uiState.collectAsStateWithLifecycle()
     val callerState by callerViewModel.uiState.collectAsStateWithLifecycle()
     val combinedState by combinedViewModel.uiState.collectAsStateWithLifecycle()
     val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+    val habitState by habitViewModel.uiState.collectAsStateWithLifecycle()
     var mode by rememberSaveable { mutableStateOf(WorkoutMode.Timer) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showHabits by rememberSaveable { mutableStateOf(false) }
+
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) habitViewModel.refresh()
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val createHabitLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+            if (uri != null) habitViewModel.createAndLink(uri)
+        }
+    val openHabitLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) habitViewModel.openAndLink(uri)
+        }
+    val launchCreateHabit = { createHabitLauncher.launch(DEFAULT_HABIT_FILENAME) }
+    val launchOpenHabit = { openHabitLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*")) }
 
     val tState = timerState
     val cState = callerState
@@ -147,7 +184,25 @@ fun SholtoApp(
         tState is TimerUiState.Idle && cState is CallerUiState.Idle && kState is CombinedUiState.Idle -> {
             RequestNotificationPermission()
             val currentSettings = settingsState
-            if (showSettings && currentSettings != null) {
+            if (showHabits) {
+                BackHandler { showHabits = false }
+                HabitScreen(
+                    state = habitState,
+                    onBack = { showHabits = false },
+                    onSaveDay = habitViewModel::saveDay,
+                    onCreateFile = launchCreateHabit,
+                    onOpenFile = launchOpenHabit,
+                    onShareFile = { uri ->
+                        val intent =
+                            Intent(Intent.ACTION_SEND).apply {
+                                type = "text/csv"
+                                putExtra(Intent.EXTRA_STREAM, uri)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                        context.startActivity(Intent.createChooser(intent, null))
+                    },
+                )
+            } else if (showSettings && currentSettings != null) {
                 BackHandler { showSettings = false }
                 SettingsScreen(
                     state = currentSettings,
@@ -163,6 +218,11 @@ fun SholtoApp(
                     onApplyCallerPreset = settingsViewModel::applyCallerPreset,
                     onUpdateFinalPush = settingsViewModel::updateFinalPush,
                     onApplyCombinedPreset = settingsViewModel::applyCombinedPreset,
+                    habitFileName = habitState.linkedFileName,
+                    onUpdateHabitSettings = settingsViewModel::updateHabitSettings,
+                    onCreateHabitFile = launchCreateHabit,
+                    onOpenHabitFile = launchOpenHabit,
+                    onUnlinkHabitFile = habitViewModel::unlink,
                 )
             } else {
                 when (mode) {
@@ -174,6 +234,9 @@ fun SholtoApp(
                             onSettings = { showSettings = true },
                             mode = mode,
                             onModeChange = { mode = it },
+                            habitState = habitState,
+                            onToggleToday = habitViewModel::toggleToday,
+                            onOpenHabits = { showHabits = true },
                         )
                     }
 
@@ -185,6 +248,9 @@ fun SholtoApp(
                             onSettings = { showSettings = true },
                             mode = mode,
                             onModeChange = { mode = it },
+                            habitState = habitState,
+                            onToggleToday = habitViewModel::toggleToday,
+                            onOpenHabits = { showHabits = true },
                         )
                     }
 
@@ -196,6 +262,9 @@ fun SholtoApp(
                             onSettings = { showSettings = true },
                             mode = mode,
                             onModeChange = { mode = it },
+                            habitState = habitState,
+                            onToggleToday = habitViewModel::toggleToday,
+                            onOpenHabits = { showHabits = true },
                         )
                     }
                 }
