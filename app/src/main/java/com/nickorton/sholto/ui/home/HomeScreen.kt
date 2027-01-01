@@ -47,6 +47,7 @@ import com.nickorton.sholto.ui.habit.HabitUiState
 import com.nickorton.sholto.ui.theme.ChromeSurface
 import com.nickorton.sholto.ui.theme.OnPhaseLight
 import com.nickorton.sholto.ui.theme.PhaseGreen
+import com.nickorton.sholto.ui.theme.PhaseRed
 import com.nickorton.sholto.ui.theme.SegmentLabel
 import com.nickorton.sholto.ui.theme.SholtoTheme
 import java.time.format.DateTimeFormatter
@@ -220,7 +221,7 @@ private fun HabitStrip(
             Icon(
                 painter = painterResource(R.drawable.ic_flame),
                 contentDescription = null,
-                tint = PhaseGreen,
+                tint = if (state.isLinked && streak > 0) PhaseRed else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(24.dp),
             )
             Column(Modifier.weight(1f)) {
