@@ -63,7 +63,7 @@ object Presets {
             Preset("pro", "Pro", 3 * 60_000L, 30_000L, 60_000L, 12, builtIn = true),
             Preset("amateur", "Amateur", 3 * 60_000L, 30_000L, 60_000L, 3, builtIn = true),
             Preset("womens_pro", "Women's pro", 2 * 60_000L, 30_000L, 60_000L, 10, builtIn = true),
-            Preset("hiit", "HIIT", 30_000L, 0L, 30_000L, 10, builtIn = true),
+            Preset("hiit", "HIIT", 20_000L, 0L, 10_000L, 8, builtIn = true),
         )
 
     /** What Home calls settings that match no preset. */

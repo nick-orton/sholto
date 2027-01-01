@@ -15,7 +15,7 @@ class PresetsTest {
         assertEquals(25_000L, pro.applyTo(config).getReadyLengthMs)
 
         val hiit = Presets.builtIn.first { it.id == "hiit" }
-        assertEquals(RoundConfig(30_000L, 0L, 30_000L, 10, 25_000L), hiit.applyTo(config))
+        assertEquals(RoundConfig(20_000L, 0L, 10_000L, 8, 25_000L), hiit.applyTo(config))
     }
 
     @Test

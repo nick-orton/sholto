@@ -98,8 +98,8 @@ data class LengthRange(
 
 /** The ranges the settings screen offers (DESIGN.md §2.4). */
 object TimerLimits {
-    val roundLength = LengthRange(minMs = 30_000L, maxMs = 10 * 60_000L, stepMs = 15_000L)
-    val restLength = LengthRange(minMs = 0L, maxMs = 5 * 60_000L, stepMs = 15_000L)
+    val roundLength = LengthRange(minMs = 20_000L, maxMs = 10 * 60_000L, stepMs = 5_000L)
+    val restLength = LengthRange(minMs = 0L, maxMs = 5 * 60_000L, stepMs = 5_000L)
     val getReadyLength = LengthRange(minMs = 0L, maxMs = 30_000L, stepMs = 5_000L)
 
     /** The warning can be anything from none to the whole round. */

@@ -118,9 +118,9 @@ yellow) followed by 1 minute of rest. The cycle repeats:
 
 | Setting              | Default  | Range / options               |
 |----------------------|----------|-------------------------------|
-| Round length         | 3:00     | 0:30 – 10:00, 15 s steps      |
+| Round length         | 3:00     | 0:20 – 10:00, 5 s steps       |
 | Warning length       | 0:30     | 0:00 – round length, 5 s steps |
-| Rest length          | 1:00     | 0:00 – 5:00, 15 s steps       |
+| Rest length          | 1:00     | 0:00 – 5:00, 5 s steps        |
 | Number of rounds     | Unlimited| 1 – 99 or Unlimited           |
 | Get-ready countdown  | 0:10     | 0:00 – 0:30                   |
 | Tap behavior         | Pause    | Pause / Stop immediately      |
@@ -135,7 +135,7 @@ The work (green) phase is not set directly. It is always
 - *Pro*: 3:00 × 12, 1:00 rest
 - *Amateur*: 3:00 × 3, 1:00 rest
 - *Women's pro*: 2:00 × 10, 1:00 rest
-- *HIIT*: 0:30 × 10, 0:30 rest, no warning
+- *HIIT*: 0:20 × 8, 0:10 rest, no warning (Tabata)
 - *Custom*: whatever you last set
 
 ---
